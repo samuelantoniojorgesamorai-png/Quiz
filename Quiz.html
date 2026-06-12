@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo de Perguntas - Angola</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a472a 0%, #e74c3c 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #1a472a;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 10px;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+        }
+
+        .score-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1a472a;
+        }
+
+        .question-container {
+            margin-bottom: 30px;
+        }
+
+        .question-number {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #ddd;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #1a472a;
+            transition: width 0.3s ease;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            padding: 15px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            text-align: left;
+            transition: all 0.3s ease;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: #1a472a;
+            background: #f9f9f9;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .option-btn.selected {
+            border-color: #1a472a;
+            background: #1a472a;
+            color: white;
+        }
+
+        .option-btn.correct {
+            border-color: #27ae60;
+            background: #27ae60;
+            color: white;
+        }
+
+        .option-btn.incorrect {
+            border-color: #e74c3c;
+            background: #e74c3c;
+            color: white;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct {
+            background: #d5f4e6;
+            color: #27ae60;
+            border-left: 4px solid #27ae60;
+        }
+
+        .feedback.incorrect {
+            background: #fadbd8;
+            color: #e74c3c;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .buttons-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-next {
+            background: #1a472a;
+            color: white;
+        }
+
+        .btn-next:hover:not(:disabled) {
+            background: #0d2b1a;
+        }
+
+        .btn-next:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .btn-restart {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-restart:hover {
+            background: #c0392b;
+        }
+
+        .results {
+            text-align: center;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .results h2 {
+            color: #1a472a;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        .results-score {
+            font-size: 48px;
+            color: #1a472a;
+            font-weight: bold;
+            margin: 30px 0;
+        }
+
+        .results-message {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            max-width: 400px;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.4);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal h2 {
+            color: #e74c3c;
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .modal p {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-btn-restart {
+            background: #1a472a;
+            color: white;
+        }
+
+        .modal-btn-restart:hover {
+            background: #0d2b1a;
+        }
+
+        .modal-btn-exit {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .modal-btn-exit:hover {
+            background: #c0392b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🇦🇴 Quiz sobre Angola</h1>
+            <p>Teste seus conhecimentos</p>
+        </div>
+
+        <div class="score-board">
+            <div class="score-item">
+                <div class="score-label">Pontos</div>
+                <div class="score-value" id="score">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">Pergunta</div>
+                <div class="score-value" id="current-question">1/10</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">Taxa de Acerto</div>
+                <div class="score-value" id="percentage">0%</div>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <div class="question-container">
+            <div class="question-number" id="question-num">Pergunta 1 de 10</div>
+            <div class="question-text" id="question-text"></div>
+            <div class="options" id="options-container"></div>
+            <div class="feedback" id="feedback"></div>
+        </div>
+
+        <div class="results" id="results">
+            <h2>Parabéns! 🎉</h2>
+            <div class="results-message">Você completou o quiz!</div>
+            <div class="results-score" id="final-score"></div>
+            <div class="results-message" id="results-message"></div>
+        </div>
+
+        <div class="buttons-container">
+            <button class="btn btn-next" id="next-btn" onclick="nextQuestion()">Próxima Pergunta</button>
+            <button class="btn btn-restart" id="restart-btn" onclick="restartQuiz()" style="display:none;">Recomeçar</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal">
+            <h2>😔 Resposta Errada!</h2>
+            <p>Deseja continuar jogando ou sair?</p>
+            <div class="modal-buttons">
+                <button class="modal-buttons button modal-btn-restart" onclick="continuarJogo()">Jogar Novamente</button>
+                <button class="modal-buttons button modal-btn-exit" onclick="sairJogo()">Sair</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const perguntas = [
+            {
+                pergunta: "Qual é a capital de Angola?",
+                opcoes: ["Benguela", "Luanda", "Huambo", "Cabinda"],
+                resposta: 1,
+                explicacao: "Luanda é a capital e maior cidade de Angola, localizada na costa atlântica."
+            },
+            {
+                pergunta: "Em que ano Angola conquistou a independência?",
+                opcoes: ["1974", "1975", "1976", "1980"],
+                resposta: 1,
+                explicacao: "Angola conquistou a independência em 11 de novembro de 1975."
+            },
+            {
+                pergunta: "Qual é a moeda oficial de Angola?",
+                opcoes: ["Dólar", "Euro", "Kwanza", "Real"],
+                resposta: 2,
+                explicacao: "O Kwanza é a moeda oficial de Angola desde 1975."
+            },
+            {
+                pergunta: "Quantas províncias tem Angola?",
+                opcoes: ["16", "18", "20", "22"],
+                resposta: 1,
+                explicacao: "Angola tem 18 províncias mais o Município de Luanda (capital)."
+            },
+            {
+                pergunta: "Qual é a maior cidade de Angola?",
+                opcoes: ["Benguela", "Luanda", "Huambo", "Namibe"],
+                resposta: 1,
+                explicacao: "Luanda é a maior e mais populosa cidade de Angola."
+            },
+            {
+                pergunta: "Qual foi o primeiro presidente de Angola após a independência?",
+                opcoes: ["Agostinho Neto", "João Lourenço", "Dos Santos", "Samakonga"],
+                resposta: 0,
+                explicacao: "Agostinho Neto foi o primeiro presidente de Angola (1975-1979)."
+            },
+            {
+                pergunta: "Qual é o idioma oficial de Angola?",
+                opcoes: ["Inglês", "Espanhol", "Português", "Francês"],
+                resposta: 2,
+                explicacao: "O português é o idioma oficial de Angola."
+            },
+            {
+                pergunta: "Qual é a principal religião em Angola?",
+                opcoes: ["Islã", "Budismo", "Cristianismo", "Hinduísmo"],
+                resposta: 2,
+                explicacao: "O cristianismo é a principal religião em Angola, seguido de religiões tradicionais africanas."
+            },
+            {
+                pergunta: "Qual é o rio mais importante de Angola?",
+                opcoes: ["Rio Zaire", "Rio Kwando", "Rio Cuanza", "Rio Kunene"],
+                resposta: 2,
+                explicacao: "O Rio Cuanza é o rio mais importante e maior de Angola."
+            },
+            {
+                pergunta: "Qual é a dança tradicional mais famosa de Angola?",
+                opcoes: ["Samba", "Semba", "Tango", "Merengue"],
+                resposta: 1,
+                explicacao: "A Semba é uma dança tradicional angolana que é a origem do samba brasileiro."
+            }
+        ];
+
+        let perguntaAtual = 0;
+        let pontos = 0;
+        let respostasSelecionadas = [];
+
+        function carregarPergunta() {
+            const pergunta = perguntas[perguntaAtual];
+            document.getElementById('question-text').textContent = pergunta.pergunta;
+            document.getElementById('question-num').textContent = `Pergunta ${perguntaAtual + 1} de ${perguntas.length}`;
+            document.getElementById('current-question').textContent = `${perguntaAtual + 1}/${perguntas.length}`;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            pergunta.opcoes.forEach((opcao, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opcao;
+                btn.onclick = () => selecionarResposta(index, btn);
+                container.appendChild(btn);
+            });
+
+            atualizarBarra();
+            document.getElementById('feedback').classList.remove('show');
+            document.getElementById('next-btn').disabled = true;
+        }
+
+        function selecionarResposta(index, elemento) {
+            const pergunta = perguntas[perguntaAtual];
+            const opcoes = document.querySelectorAll('.option-btn');
+            
+            opcoes.forEach(btn => btn.disabled = true);
+            
+            const isCorreto = index === pergunta.resposta;
+            
+            if (isCorreto) {
+                elemento.classList.add('correct');
+                pontos += 10;
+                respostasSelecionadas.push(true);
+                mostrarFeedback(isCorreto, pergunta.explicacao);
+                atualizarScore();
+                document.getElementById('next-btn').disabled = false;
+            } else {
+                elemento.classList.add('incorrect');
+                opcoes[pergunta.resposta].classList.add('correct');
+                respostasSelecionadas.push(false);
+                mostrarFeedback(isCorreto, pergunta.explicacao);
+                atualizarScore();
+                
+                setTimeout(() => {
+                    mostrarModalErro();
+                }, 1500);
+            }
+        }
+
+        function mostrarFeedback(isCorreto, explicacao) {
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = explicacao;
+            feedback.className = `feedback show ${isCorreto ? 'correct' : 'incorrect'}`;
+        }
+
+        function nextQuestion() {
+            perguntaAtual++;
+            if (perguntaAtual < perguntas.length) {
+                carregarPergunta();
+            } else {
+                mostrarResultados();
+            }
+        }
+
+        function atualizarBarra() {
+            const progress = ((perguntaAtual) / perguntas.length) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+        }
+
+        function atualizarScore() {
+            document.getElementById('score').textContent = pontos;
+            const acertos = respostasSelecionadas.filter(r => r).length;
+            const percentual = Math.round((acertos / respostasSelecionadas.length) * 100);
+            document.getElementById('percentage').textContent = percentual + '%';
+        }
+
+        function mostrarResultados() {
+            document.getElementById('question-container').style.display = 'none';
+            document.querySelector('.question-container').classList.add('hidden');
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('restart-btn').style.display = 'block';
+            
+            const acertos = respostasSelecionadas.filter(r => r).length;
+            document.getElementById('final-score').textContent = `${pontos} pontos`;
+            
+            let mensagem = '';
+            if (acertos === perguntas.length) {
+                mensagem = 'Excelente! Você é um expert em Angola! 🏆';
+            } else if (acertos >= 8) {
+                mensagem = 'Muito bom! Você sabe bastante sobre Angola! 👏';
+            } else if (acertos >= 6) {
+                mensagem = 'Bom! Conhecimento respeitável sobre Angola! 📚';
+            } else if (acertos >= 4) {
+                mensagem = 'Pode melhorar! Continue aprendendo sobre Angola! 💪';
+            } else {
+                mensagem = 'Tente novamente! Aprenda mais sobre Angola! 📖';
+            }
+            
+            document.getElementById('results-message').textContent = `${acertos} acertos de ${perguntas.length} perguntas - ${mensagem}`;
+            document.getElementById('results').classList.add('show');
+        }
+
+        function restartQuiz() {
+            perguntaAtual = 0;
+            pontos = 0;
+            respostasSelecionadas = [];
+            document.getElementById('results').classList.remove('show');
+            document.querySelector('.question-container').classList.remove('hidden');
+            document.getElementById('next-btn').style.display = 'block';
+            document.getElementById('restart-btn').style.display = 'none';
+            document.getElementById('score').textContent = '0';
+            document.getElementById('percentage').textContent = '0%';
+            carregarPergunta();
+        }
+
+        function mostrarModalErro() {
+            document.getElementById('modal-overlay').classList.add('show');
+        }
+
+        function continuarJogo() {
+            document.getElementById('modal-overlay').classList.remove('show');
+            restartQuiz();
+        }
+
+        function sairJogo() {
+            document.getElementById('modal-overlay').classList.remove('show');
+            perguntaAtual = 0;
+            pontos = 0;
+            respostasSelecionadas = [];
+            document.querySelector('.question-container').classList.add('hidden');
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('restart-btn').style.display = 'none';
+            document.getElementById('score').textContent = '0';
+            document.getElementById('percentage').textContent = '0%';
+            
+            const saida = document.querySelector('.container');
+            saida.innerHTML = '<div style="text-align: center; padding: 40px;"><h2 style="color: #1a472a; margin-bottom: 20px;">Obrigado por jogar! 👋</h2><p style="color: #666; font-size: 18px;">Volte em breve para aprender mais sobre Angola!</p><button class="btn btn-next" onclick="location.reload()" style="margin-top: 20px; background: #1a472a; color: white; padding: 15px 30px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">Recarregar Página</button></div>';
+        }
+
+        carregarPergunta();
+    </script>
+</body>
+</html>
